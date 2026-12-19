@@ -128,8 +128,8 @@ Membership in the Docker group grants root-equivalent privileges. Only do this f
 Twenty's source repository is maintained separately:
 
 ```bash
-git clone https://github.com/twentyhq/twenty.git
-cd twenty/packages/twenty-docker
+git clone https://github.com/twentyhq/twenty.git or https://github.com/SACHIN-ST3/twenty-20CRM.git
+cd twenty/packages/twenty-docker 
 ```
 
 Use the official `packages/twenty-docker` deployment files as the basis for your installation. If using this portfolio repository, copy its reviewed `docker-compose.yml`, `.env.example`, and Nginx configuration into the appropriate deployment locations.
