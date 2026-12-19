@@ -1,0 +1,176 @@
+---
+title: Afișarea datelor din înregistrări asociate
+description: Afișați date din înregistrări asociate (de ex., informații despre Companie pe Oportunități) folosind fluxuri de lucru.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Prezentare generală {#overview}
+
+Afișați date din înregistrări asociate direct pe înregistrările dvs. — de exemplu, afișați numărul de angajați al unei Companii pe Oportunitățile sale. Această soluție de ocolire prin fluxuri de lucru este utilă până când câmpurile imbricate vor fi disponibile nativ.
+
+## Cazuri de Utilizare Comune {#common-use-cases}
+
+| Sursa        | Destinație   | Câmpuri de copiat                                          |
+| ------------ | ------------ | ---------------------------------------------------------- |
+| Companie     | Oportunitate | Industrie, Dimensiunea Companiei, ARR                      |
+| Persoană     | Oportunitate | Email, Telefon, Funcție                                    |
+| Oportunitate | Companie     | Suma ultimei tranzacții, Data ultimei tranzacții câștigate |
+
+## Copiere de câmpuri de bază {#basic-field-copy}
+
+### Exemplu: Copiați Emailul Contactului în Oportunitate {#example-copy-contact-email-to-opportunity}
+
+**Obiectiv**: Atunci când setați un Punct de Contact pe o oportunitate, copiați emailul persoanei în oportunitate pentru acces facil.
+
+### Condiție prealabilă {#prerequisite}
+
+Creați câmpurile de destinație în **Setări → Modelul de date → Oportunități** înainte de a construi fluxul de lucru:
+
+* Email Contact (tip: Email)
+* Telefon Contact (tip: Phone)
+
+### Configurare {#setup}
+
+1. **Declanșator**: Înregistrarea este actualizată (Oportunități, câmp Punct de Contact)
+
+2. **Filtru**: Verificați că Punctul de Contact nu este gol
+
+3. **Căutare înregistrări**: Găsiți persoana asociată
+   * Obiect: Persoane
+   * Filtru: ID egal cu `{{trigger.properties.after.pointOfContactId}}`
+
+4. **Actualizați Înregistrarea**:
+   * Obiect: Oportunități
+   * Înregistrare: `{{trigger.properties.after.id}}`
+   * Email Contact: `{{searchRecords[0].email}}`
+   * Telefon Contact: `{{searchRecords[0].phone}}`
+
+## Copierea mai multor câmpuri {#copy-multiple-fields}
+
+### Exemplu: Sincronizați informațiile Companiei cu toate Oportunitățile asociate {#example-sync-company-info-to-all-related-opportunities}
+
+**Obiectiv**: Când se schimbă detaliile companiei, actualizați toate oportunitățile asociate.
+
+### Configurare {#setup-2}
+
+1. **Declanșator**: Înregistrarea este actualizată (Companii)
+   * Câmpuri: Industrie, Dimensiunea Companiei, Venit Anual
+
+2. **Căutare înregistrări**: Găsiți toate oportunitățile pentru această companie
+   * Obiect: Oportunități
+   * Filtru: ID Companie egal cu `{{trigger.properties.after.id}}`
+
+3. **Iterator**: Parcurgeți fiecare oportunitate
+
+4. **Actualizați Înregistrarea** (în interiorul iteratorului):
+   * Obiect: Oportunități
+   * Înregistrare: `{{iterator.currentItem.id}}`
+   * Industria Companiei: `{{trigger.properties.after.industry}}`
+   * Dimensiunea Companiei: `{{trigger.properties.after.companySize}}`
+   * ARR al Companiei: `{{trigger.properties.after.annualRevenue}}`
+
+## Copiere la crearea înregistrării {#copy-on-record-creation}
+
+### Exemplu: Precompletați Oportunitatea cu datele Companiei {#example-pre-fill-opportunity-with-company-data}
+
+**Obiectiv**: La crearea unei oportunități legate de o companie, copiați automat informațiile esențiale ale companiei.
+
+### Condiție prealabilă {#prerequisite-2}
+
+Creaţi câmpurile de destinaţie în **Setări → Modelul de date → Oportunităţi**:
+
+* Industria Companiei (tip: Text)
+* Dimensiunea Companiei (tip: Number)
+
+### Configurare {#setup-3}
+
+1. **Declanșator**: Înregistrarea este creată (Oportunități)
+   * Filtru: Compania nu este goală
+
+2. **Căutare înregistrări**: Obțineți detaliile companiei asociate
+   * Obiect: Companii
+   * Filtru: ID egal cu `{{trigger.properties.after.companyId}}`
+
+3. **Actualizați Înregistrarea**:
+   * Obiect: Oportunități
+   * Înregistrare: `{{trigger.properties.after.id}}`
+   * Industria Companiei: `{{searchRecords[0].industry}}`
+   * Dimensiunea Companiei: `{{searchRecords[0].employees}}`
+
+<Note>
+**Conectarea sarcinilor și notițelor la înregistrări**: în acțiunile **Create Record** și **Update Record**, câmpul **Relations** al unei sarcini sau al unei notițe o conectează la alte înregistrări. Adăugați câte o înregistrare pe rând sau selectați o listă de înregistrări, cum ar fi rezultatul unui pas **Search Records**, pentru a conecta simultan fiecare înregistrare din aceasta. **Update Record** înlocuiește legăturile existente cu cele pe care le setați. Aceste relații nu sunt disponibile în declanșatoarele fluxurilor de lucru sau în **Upsert Record**.
+</Note>
+
+## Sincronizare bidirecțională {#bidirectional-sync}
+
+### Exemplu: Mențineți contactul principal sincronizat {#example-keep-primary-contact-in-sync}
+
+**Obiectiv**: Când se schimbă contactul principal al unei companii, actualizați contactul. Când o persoană devine principală, actualizați compania.
+
+### Flux de lucru 1: Companie → Persoană {#workflow-1-company-→-person}
+
+1. **Declanșator**: Înregistrarea este actualizată (Companii, câmp Contact principal)
+2. **Actualizați Înregistrarea**: Setați "Is Primary Contact" al persoanei la true
+3. **Căutare înregistrări**: Găsiți contactul principal anterior
+4. **Actualizați Înregistrarea**: Setați "Is Primary Contact" al contactului anterior la false
+
+### Flux de lucru 2: Persoană → Companie {#workflow-2-person-→-company}
+
+1. **Declanșator**: Înregistrarea este actualizată (Persoane, Is Primary Contact = true)
+2. **Actualizați Înregistrarea**: Setați Contactul principal al companiei la această persoană
+
+<Note>
+Aveți grijă cu sincronizările bidirecționale pentru a evita buclele infinite. Folosiți filtre pentru a verifica dacă valoarea chiar s-a schimbat înainte de a actualiza.
+</Note>
+
+## Utilizarea codului pentru mapare complexă {#using-code-for-complex-mapping}
+
+### Exemplu: Transformați datele în timpul copierii {#example-transform-data-during-copy}
+
+**Obiectiv**: Copiați și formatați numărul de telefon de la persoană în oportunitate.
+
+```javascript
+export const main = async (params) => {
+  const { phone } = params;
+
+  if (!phone) return { formattedPhone: null };
+
+  // Remove non-numeric characters
+  const digits = phone.replace(/\D/g, '');
+
+  // Format as (XXX) XXX-XXXX
+  const formatted = digits.length === 10
+    ? `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`
+    : phone;
+
+  return { formattedPhone: formatted };
+};
+```
+
+## Cele mai bune practici {#best-practices}
+
+### Evitați buclele {#avoid-loops}
+
+* Nu creați fluxuri de lucru care se declanșează reciproc la nesfârșit
+* Folosiți condiții specifice pe câmpuri
+* Adăugați verificări pentru a vedea dacă valoarea chiar s-a schimbat
+
+### Gestionați datele lipsă {#handle-missing-data}
+
+* Verificați întotdeauna dacă înregistrarea sursă există înainte de copiere
+* Furnizați valori implicite pentru câmpurile opționale
+* Folosiți filtre pentru a omite atunci când câmpul sursă este gol
+
+### Performanță {#performance}
+
+* Grupați actualizările când copiați către multe înregistrări
+* Utilizați fluxuri de lucru programate pentru operațiuni de sincronizare în masă
+* Luați în considerare utilizarea Iterator pentru actualizări multiple ale înregistrărilor
+
+## Conexe {#related}
+
+* [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
+* [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
+
+<PageBanner illustration="card-page-relations" />

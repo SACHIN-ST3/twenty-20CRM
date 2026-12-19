@@ -1,0 +1,86 @@
+---
+title: Příkazy backendu
+---
+
+## Užitečné příkazy {#useful-commands}
+
+Tyto příkazy by měly být vykonávány z adresáře packages/twenty-server.
+Z jakéhokoli jiného adresáře můžete spustit `npx nx {command} twenty-server` (nebo `npx nx run twenty-server:{command}`).
+
+### První nastavení {#first-time-setup}
+
+```
+npx nx database:reset twenty-server # setup the database with dev seeds
+```
+
+### Spuštění serveru {#starting-the-server}
+
+```
+npx nx run twenty-server:start
+```
+
+### Linter {#lint}
+
+```
+npx nx run twenty-server:lint # pass --fix to fix lint errors
+```
+
+### Testovat {#test}
+
+```
+npx nx run twenty-server:test:unit          # run unit tests
+npx nx run twenty-server:test:integration   # run integration tests
+```
+
+Poznámka: můžete spustit `npx nx run twenty-server:test:integration:with-db-reset`, pokud potřebujete před spuštěním integračních testů obnovit databázi.
+
+### Obnovení databáze {#resetting-the-database}
+
+Pokud chcete resetovat a naplnit databázi daty, můžete spustit následující příkaz:
+
+```bash
+npx nx run twenty-server:database:reset
+```
+
+### Migrace {#migrations}
+
+#### Pro objekty ve schématech Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
+
+```bash
+npx nx run twenty-server:database:migrate:generate
+```
+
+## Technologický stack {#tech-stack}
+
+Twenty primárně používá NestJS pro backend.
+
+Prisma byl první ORM, který jsme použili. Ale aby uživatelé mohli vytvářet vlastní pole a vlastní objekty, dává větší smysl používat nižší úroveň, abychom mohli mít jemnou kontrolu. Projekt nyní používá TypeORM.
+
+Takto nyní vypadá technologický stack.
+
+**Jádro**
+
+* [NestJS](https://nestjs.com/)
+* [TypeORM](https://typeorm.io/)
+* [GraphQL Yoga](https://the-guild.dev/graphql/yoga-server)
+
+**Databáze**
+
+* [Postgres](https://www.postgresql.org/)
+
+**Integrace třetích stran**
+
+* [Sentry](https://sentry.io/welcome/) pro sledování chyb
+
+**Testování**
+
+* [Jest](https://jestjs.io/)
+
+**Nástroje**
+
+* [Yarn](https://yarnpkg.com/)
+* [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
+
+**Vývoj**
+
+* [AWS EKS](https://aws.amazon.com/eks/)

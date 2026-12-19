@@ -1,0 +1,85 @@
+---
+title: Aplicativo Zapier
+---
+
+Sincronize o Twenty com mais de 3000 aplicativos usando [Zapier](https://zapier.com/) sem esforço. Automatize tarefas, aumente a produtividade e potencialize seus relacionamentos com clientes!
+
+## Sobre o Zapier {#about-zapier}
+
+O Zapier é uma ferramenta que permite automações de fluxos de trabalho conectando os aplicativos que sua equipe usa todos os dias. O conceito fundamental do Zapier são automações de fluxos de trabalho, chamadas Zaps, que incluem disparadores e ações.
+
+Você pode aprender mais sobre como o Zapier funciona [aqui](https://zapier.com/how-it-works).
+
+## Configuração {#setup}
+
+### Etapa 1: Instalar pacotes do Zapier {#step-1-install-zapier-packages}
+
+```bash
+cd packages/twenty-zapier
+
+yarn
+```
+
+### Etapa 2: Faça login com o CLI {#step-2-login-with-the-cli}
+
+Use suas credenciais do Zapier para fazer login usando o CLI:
+
+```bash
+zapier login
+```
+
+### Etapa 3: Defina as variáveis de ambiente {#step-3-set-environment-variables}
+
+Na pasta `packages/twenty-zapier`, execute:
+
+```bash
+cp .env.example .env
+```
+
+Execute o aplicativo localmente, vá para [http://localhost:3000/settings/api-webhooks](http://localhost:3000/settings/api-webhooks) e gere uma chave API.
+
+Substitua o valor **YOUR_API_KEY** no arquivo `.env` pela chave API que você acabou de gerar.
+
+## Desenvolvimento {#development}
+
+<Warning>
+
+Certifique-se de executar `yarn build` antes de qualquer comando `zapier`.
+
+</Warning>
+
+### Teste {#test}
+
+```bash
+yarn test
+```
+
+### Lint
+
+```bash
+yarn format
+```
+
+### Assista e compile enquanto edita o código {#watch-and-compile-as-you-edit-code}
+
+```bash
+yarn watch
+```
+
+### Valide seu aplicativo Zapier {#validate-your-zapier-app}
+
+```bash
+yarn validate
+```
+
+### Implante seu aplicativo Zapier {#deploy-your-zapier-app}
+
+```bash
+yarn deploy
+```
+
+### Liste todos os comandos CLI do Zapier {#list-all-zapier-cli-commands}
+
+```bash
+zapier
+```

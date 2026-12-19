@@ -1,0 +1,88 @@
+---
+title: Aplicación Zapier
+description: Sincroniza Veinte con miles de aplicaciones a través de Zapier.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Acerca de Zapier {#about-zapier}
+
+Zapier es una herramienta que permite automatizar flujos de trabajo al conectar las aplicaciones que tu equipo utiliza a diario. El concepto fundamental de Zapier son los flujos de trabajo automatizados, llamados Zaps, que incluyen desencadenantes y acciones.
+
+Puedes aprender más sobre cómo funciona Zapier [aquí](https://zapier.com/how-it-works).
+
+## Configuración {#setup}
+
+### Paso 1: Instalar paquetes de Zapier {#step-1-install-zapier-packages}
+
+```bash
+cd packages/twenty-zapier
+
+yarn
+```
+
+### Paso 2: Iniciar sesión con la CLI {#step-2-login-with-the-cli}
+
+Utiliza tus credenciales de Zapier para iniciar sesión usando la CLI:
+
+```bash
+zapier login
+```
+
+### Paso 3: Configurar variables de entorno {#step-3-set-environment-variables}
+
+Desde la carpeta `packages/twenty-zapier`, ejecuta:
+
+```bash
+cp .env.example .env
+```
+
+Ejecuta la aplicación localmente, ve a [http://localhost:3000/settings/developers](http://localhost:3000/settings/developers) y genera una clave API en la pestaña **API**.
+
+Reemplaza el valor de **YOUR_API_KEY** en el archivo `.env` con la clave API que acabas de generar.
+
+## Desarrollo {#development}
+
+<Warning>
+
+Asegúrate de ejecutar `yarn build` antes de cualquier comando `zapier`.
+
+</Warning>
+
+### Prueba {#test}
+
+```bash
+yarn test
+```
+
+### Lint
+
+```bash
+yarn format
+```
+
+### Observa y compila mientras editas el código {#watch-and-compile-as-you-edit-code}
+
+```bash
+yarn watch
+```
+
+### Valida tu aplicación Zapier {#validate-your-zapier-app}
+
+```bash
+yarn validate
+```
+
+### Despliega tu aplicación Zapier {#deploy-your-zapier-app}
+
+```bash
+yarn deploy
+```
+
+### Lista todos los comandos de Zapier CLI {#list-all-zapier-cli-commands}
+
+```bash
+zapier
+```
+
+<PageBanner illustration="card-page-connections" />
